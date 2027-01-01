@@ -467,7 +467,32 @@
       if (!noSync) sync(s);
     });
   }
-  function afterVisibilityChange() { refreshGroups(); }
+  function afterVisibilityChange() { refreshGroups(); updateHash(); }
+  // 共有URL: #map=ズーム/緯度/経度&layers=表示中レイヤーID,… をURLに残す
+  var hashReady = false;
+  function updateHash() {
+    if (!hashReady || printOn) return;
+    var c = map.getCenter();
+    var ids = states.filter(function (s) { return s.visible; }).map(function (s) { return s.cfg.id; });
+    var h = '#map=' + map.getZoom() + '/' + c.lat.toFixed(6) + '/' + c.lng.toFixed(6) +
+      (ids.length ? '&layers=' + ids.map(encodeURIComponent).join(',') : '');
+    try { history.replaceState(null, '', h); } catch (e) {}
+  }
+  function parseHash() {
+    var out = {};
+    try {
+      (location.hash || '').slice(1).split('&').forEach(function (kv) {
+        var i = kv.indexOf('='); if (i < 0) return;
+        out[kv.slice(0, i)] = kv.slice(i + 1);
+      });
+      if (out.map) {
+        var p = out.map.split('/').map(Number);
+        if (p.length === 3 && p.every(isFinite)) out.view = { zoom: p[0], lat: p[1], lng: p[2] };
+      }
+      if (out.layers != null) out.layerIds = out.layers.split(',').filter(Boolean).map(decodeURIComponent);
+    } catch (e) {}
+    return out;
+  }
 
   function legendItemsOf(cfg) {
     var items = cfg.legend;
@@ -921,7 +946,7 @@
   var moveTimer = null;
   map.on('moveend zoomend', function () {
     clearTimeout(moveTimer);
-    moveTimer = setTimeout(function () { syncAll(); updateLabels(); if (printOn) updatePrintInfo(); }, 200);
+    moveTimer = setTimeout(function () { syncAll(); updateLabels(); updateHash(); if (printOn) updatePrintInfo(); }, 200);
   });
 
 
@@ -1157,7 +1182,9 @@
       var m = c.map || {};
       map.setMinZoom(m.minZoom || 5);
       map.setMaxZoom(m.maxZoom || 20);
-      map.setView(m.center || [35.68, 139.76], m.zoom || 15);
+      var shared = parseHash();
+      if (shared.view) map.setView([shared.view.lat, shared.view.lng], shared.view.zoom);
+      else map.setView(m.center || [35.68, 139.76], m.zoom || 15);
       [].concat(c.attribution || []).forEach(function (t) { if (t) map.attributionControl.addAttribution(esc(t)); });
       if (m.maxBounds) map.setMaxBounds(m.maxBounds);
 
@@ -1189,6 +1216,7 @@
       flat.slice().reverse().forEach(function (cfg) { // 地図では上のレイヤーほど手前
         var gp = GIS.groupPathOf(cfg.category, c.categories);   // まとめて表示のカテゴリに入っていれば、カテゴリの「最初から表示」に従う
         var vis = gp ? ((c.categories || {})[gp].visible === true) : cfg.visible === true;
+        if (shared.layerIds) vis = shared.layerIds.indexOf(cfg.id) >= 0;  // 共有URLの表示レイヤーを優先
         var st = { cfg: cfg, kind: kindOf[cfg.type] || 'geojson', visible: vis, opacity: 1, tiles: new Map(), needed: {} };
         if (st.kind === 'raster') {
           st.layer = L.tileLayer(cfg.url, {
@@ -1200,6 +1228,7 @@
         stById[cfg.id] = st;
       });
       buildPanel();
+      hashReady = true; updateHash();
       showStatus(map.getCenter());
       // 検索機能: 管理画面でオフにしたとき、または検索できるレイヤーが無いとき(地番データが無い場合など)は、検索欄を出さない
       var searchOn = c.searchEnabled !== false && states.some(function (s) { return s.cfg.search && (s.cfg.search.index || (s.cfg.search.fields && s.cfg.search.fields.length)); });
