@@ -1136,8 +1136,6 @@
 
     box.appendChild(h('h3', { text: '詳細設定' }));
     box.appendChild(row('区画の大きさ(度)', tIn(b.cell, function (v) { setL(id, ['build', 'cell'], v); }, { type: 'number', step: 'any', ph: '0.005' }), '0.005 ≒ 450m四方。データが非常に密なら小さく'));
-    box.appendChild(row('データのURL', tIn(b.url || '', function (v) { setL(id, ['build', 'url'], v); }, { ph: 'https://github.com/…/releases/download/…' }),
-      'data フォルダに置けない大きなファイルをURLから取得する場合のみ(通常は空欄)'));
   }
 
   // ---------------- 保存(config.json をダウンロードし、GitHubに手でアップロードする) ----------------

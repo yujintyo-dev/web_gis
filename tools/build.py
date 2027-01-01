@@ -111,20 +111,6 @@ def discover(data_dir):
     return srcs
 
 
-def download(url, cache_dir):
-    dl = os.path.join(cache_dir, "dl")
-    os.makedirs(dl, exist_ok=True)
-    if not url.lower().startswith("https://"):
-        raise SystemExit("build.url は https:// で始まるURLだけ使えます: %s" % url)
-    path = os.path.join(dl, hashlib.sha1(url.encode()).hexdigest())
-    if not os.path.exists(path):
-        log("  ダウンロード中:", url)
-        tmp = path + ".part"
-        req = urllib.request.Request(url, headers={"User-Agent": "gis-build"})
-        with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as out:
-            shutil.copyfileobj(r, out, 1 << 20)
-        os.replace(tmp, path)
-    return path
 
 
 # ---------------- 読み込み ----------------
@@ -506,10 +492,6 @@ def main():
     cl = config.get("layers") or {}
 
     srcs = discover(a.data)
-    for id_, c in cl.items():  # URLから取得するデータ
-        u = (c.get("build") or {}).get("url")
-        if u and id_ not in srcs:
-            srcs[id_] = Source(id_, download(u, a.cache))
     log("レイヤー数:", len(srcs))
 
     os.makedirs(a.cache, exist_ok=True)
