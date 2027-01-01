@@ -980,7 +980,22 @@
   }
 
   $('search-form').addEventListener('submit', function (e) {
-    e.preventDefault(); doSearch($('search-input').value); $('search-input').blur();
+    e.preventDefault();
+    var sel = resultsEl.querySelector('li.sel');
+    if (sel && !resultsEl.hidden) { sel.click(); return; }  // キーボードで選んだ候補を優先
+    doSearch($('search-input').value); $('search-input').blur();
+  });
+  // 検索候補を上下キーで選べるようにする
+  $('search-input').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var items = Array.prototype.filter.call(resultsEl.children, function (li) { return !li.classList.contains('msg'); });
+    if (!items.length || resultsEl.hidden) return;
+    e.preventDefault();
+    var cur = items.indexOf(resultsEl.querySelector('li.sel'));
+    var next = e.key === 'ArrowDown' ? Math.min(cur + 1, items.length - 1) : Math.max(cur - 1, 0);
+    items.forEach(function (li) { li.classList.remove('sel'); });
+    items[next].classList.add('sel');
+    items[next].scrollIntoView({ block: 'nearest' });
   });
   $('search-input').addEventListener('input', function () {
     if (!this.value) { resultsEl.hidden = true; if (marker) { map.removeLayer(marker); marker = null; } }

@@ -20,7 +20,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
 }
 #search-results li { padding: 10px 12px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px; }
 #search-results li:last-child { border-bottom: 0; }
-#search-results li:hover { background: #e7f5ff; }
+#search-results li:hover, #search-results li.sel { background: #e7f5ff; }
 #search-results li.msg { color: #666; cursor: default; }
 #search-results li.msg:hover { background: #fff; }
 #search-results small { color: #888; margin-left: 6px; }
