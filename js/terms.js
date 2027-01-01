@@ -76,7 +76,7 @@
     });
     nav.hidden = tabs.length < 2;
   }
-  function fromHash() { return decodeURIComponent((location.hash || '').slice(1)); }
+  function fromHash() { try { return decodeURIComponent((location.hash || '').slice(1)); } catch (e) { return ''; } }
 
   function fetchJSON(url) {
     return fetch(url + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });

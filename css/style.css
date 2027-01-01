@@ -31,9 +31,19 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
   top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px;
 }
 #buttons button {
-  width: 42px; height: 42px; border: 0; border-radius: 8px; background: #fff;
-  box-shadow: 0 1px 6px rgba(0,0,0,.35); font-size: 20px; cursor: pointer;
+  min-width: 52px; height: 42px; border: 0; border-radius: 8px; background: #fff; padding: 0 6px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.35); font-size: 17px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
+#buttons button span { font-size: 10px; font-weight: 700; color: #343a40; }
+#panel-backdrop { position: absolute; inset: 0; z-index: 1050; background: rgba(0,0,0,.25); }
+#guide {
+  position: absolute; z-index: 1000; left: 10px; bottom: calc(var(--notice-h) + 34px);
+  width: min(300px, calc(100% - 90px)); background: #fff; border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.35); padding: 12px 14px; font-size: 13.5px;
+}
+#guide ol { margin: 6px 0 10px; padding-left: 1.4em; line-height: 1.7; }
+#guide button { font: inherit; padding: 6px 16px; border: 0; border-radius: 6px; background: #1c7ed6; color: #fff; font-weight: 700; cursor: pointer; }
 /* 文字のボタン(アイコンだと意味が伝わりにくいため) */
 #buttons #btn-print { font-size: 13px; font-weight: 700; line-height: 1; padding: 0; color: #1864ab; }
 
@@ -192,7 +202,7 @@ body.print-mode #print-bar {
 
 body.print-mode #sheet {
   position: relative; inset: auto; left: 50%; width: var(--pw); height: var(--ph);
-  margin: 76px 0 calc(var(--ph) * (var(--ps, 1) - 1) + 24px);
+  margin: calc(var(--print-bar-h, 64px) + 12px) 0 calc(var(--ph) * (var(--ps, 1) - 1) + 24px);
   transform: translateX(-50%) scale(var(--ps, 1)); transform-origin: top center;
   display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #212529;
   box-shadow: 0 2px 14px rgba(0,0,0,.5); -webkit-print-color-adjust: exact; print-color-adjust: exact;

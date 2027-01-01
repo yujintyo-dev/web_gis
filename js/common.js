@@ -128,7 +128,7 @@
     var v = fc.map ? GIS.mapValue(raw, fc.map, valueMaps) : raw;
     var out;
     if (fc.format === 'number' && !isNaN(Number(v)) && v !== '') out = esc(Number(v).toLocaleString('ja-JP'));
-    else if (fc.format === 'link' && /^https?:\/\//.test(String(v))) out = '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + esc(fc.linkText || v) + '</a>';
+    else if (fc.format === 'link' && /^https?:\/\//.test(String(v))) out = '<a href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">' + esc(fc.linkText || v) + '</a>';
     else out = esc(v);
     if (v !== '') out = esc(fc.prefix || '') + out + esc(fc.suffix || '');
     return '<tr><th>' + esc(fc.label != null && fc.label !== '' ? fc.label : fc.key) + '</th><td>' + out + '</td></tr>';
@@ -172,7 +172,7 @@
   GIS.docLinksHtml = function (links) {
     if (!links.length) return '';
     return '<div class="pu-links">' + links.map(function (l) {
-      var how = (l.external || l.open === 'tab') ? ' target="_blank" rel="noopener"' : ' download="' + esc(l.path.split('/').pop()) + '"';
+      var how = (l.external || l.open === 'tab') ? ' target="_blank" rel="noopener noreferrer"' : ' download="' + esc(l.path.split('/').pop()) + '"';
       return '<a class="pu-pdf" href="' + esc(l.href) + '"' + how + '>' + esc(l.text) + '</a>';
     }).join('') + '</div>';
   };
@@ -211,7 +211,7 @@
       return {
         id: id, title: String(x.title || (x.builtin ? '利用規約' : '注意事項')), builtin: !!x.builtin,
         body: x.body == null ? '' : String(x.body), summary: x.summary == null ? '' : String(x.summary),
-        layers: Array.isArray(x.layers) ? x.layers.map(String) : [], autoOpen: x.autoOpen === true, hidden: x.hidden === true,
+        layers: Array.isArray(x.layers) ? x.layers.map(String) : [], hidden: x.hidden === true,
         dept: x.dept == null ? '' : String(x.dept).trim(), contact: x.contact == null ? '' : String(x.contact).trim()
       };
     }).filter(Boolean);
@@ -394,7 +394,7 @@
   GIS.buildTree = function (cfgs, cats) {
     cats = cats || {};
     var rootNode = { path: '', title: '', items: [], open: true };
-    var nodes = { '': rootNode };
+    var nodes = Object.create(null); nodes[''] = rootNode;  // constructor等のカテゴリ名でも壊れないように
     function ensure(path) {
       if (nodes[path]) return nodes[path];
       var i = path.lastIndexOf('/');

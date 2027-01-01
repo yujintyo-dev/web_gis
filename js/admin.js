@@ -75,6 +75,7 @@
 
   // ---------------- 設定の読み書き ----------------
   function setPath(obj, keys, val, keepEmpty) {
+    if (keys.some(function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; })) return;
     var stack = [obj];
     for (var i = 0; i < keys.length - 1; i++) {
       var cur = stack[stack.length - 1];
@@ -89,6 +90,7 @@
     if (del) delete stack[stack.length - 1][last]; else stack[stack.length - 1][last] = val;
   }
   function cl(id, create) {
+    if (id === '__proto__' || id === 'constructor' || id === 'prototype') return undefined;
     config.layers = config.layers || {};
     if (!config.layers[id] && create) config.layers[id] = {};
     return config.layers[id];
@@ -638,14 +640,14 @@
     if (m) {
       var kind = m.kind === 'tiles' ? '分割データ(表示範囲だけ読み込み)' : '1ファイル';
       var g = { polygon: '面', line: '線', point: '点', mixed: '混在' }[m.geometry] || m.geometry;
-      ed.appendChild(h('div', { 'class': 'info', html: '図形: ' + g + ' / ' + (m.count || 0).toLocaleString() + ' 件 / ' + kind + '<br>データ更新: ' + GIS.esc(m.updated || '') +
-        (m.joined != null ? '<br>地番の結び付け: ' + m.joined.toLocaleString() + ' 件' : '') }));
+      ed.appendChild(h('div', { 'class': 'info', html: '図形: ' + GIS.esc(g) + ' / ' + (Number(m.count) || 0).toLocaleString() + ' 件 / ' + kind + '<br>データ更新: ' + GIS.esc(m.updated || '') +
+        (m.joined != null ? '<br>地番の結び付け: ' + (Number(m.joined) || 0).toLocaleString() + ' 件' : '') }));
     }
     if (m && m.unpublished) {
       ed.appendChild(h('div', { 'class': 'info', text: '🔒 このレイヤーは「非公開」のため、データ・サンプル値は公開サイトに含まれていません(属性名だけ表示しています)。ポップアップのプレビューや、色分けの値の一覧は使えません。' }));
     }
     if (m && m.keepAll && !m.unpublished && (m.sourceFields || []).length) {
-      ed.appendChild(h('div', { 'class': 'err', text: '⚠ このレイヤーは元データの全属性(' + m.sourceFields.length + '個)を公開しています。ポップアップに出していない属性も、データを直接取得すれば誰でも見られます。「データ変換」タブで公開する属性を絞り込めます。' }));
+      ed.appendChild(h('div', { 'class': 'err', text: '⚠ このレイヤーは公開する属性(build.keep)が未設定のため、公開サイトに出ていません。「データ変換」タブで公開する属性を選んでください。' }));
     }
     var tabs = [['basic', '基本'], ['style', '見た目'], ['popup', 'ポップアップ'], ['pdf', 'PDF資料'], ['dl', 'ダウンロード・検索']];
     if (m) tabs.push(['build', 'データ変換']);
@@ -1075,7 +1077,7 @@
       if (e.styleBy && e.styleBy.field) used[e.styleBy.field] = true;
       if (b.search) { if (b.search.label) used[b.search.label] = true; if (b.search.group) used[b.search.group] = true; }
       var need = sf.filter(function (n) { return used[n]; });
-      var wrap = h('div', { 'class': 'err' }, [h('div', { text: '⚠ 現在は元データの全属性(' + sf.length + '個)を公開しています。' })]);
+      var wrap = h('div', { 'class': 'err' }, [h('div', { text: '⚠ 公開する属性が未設定のため、このレイヤーは公開されません。' })]);
       if (need.length && need.length < sf.length) {
         wrap.appendChild(h('button', { type: 'button', 'class': 'small', text: '使っている属性だけを残す(' + need.length + '個: ' + need.join('、') + ')', onclick: function () {
           setL(id, ['build', 'keep'], need); renderEditor();
@@ -1091,7 +1093,7 @@
         var k = keep.indexOf(n);
         if (v && k < 0) keep.push(n); if (!v && k >= 0) keep.splice(k, 1);
         var all = sf.every(function (x) { return keep.indexOf(x) >= 0; });
-        setL(id, ['build', 'keep'], all ? undefined : sf.filter(function (x) { return keep.indexOf(x) >= 0; }));
+        setL(id, ['build', 'keep'], sf.filter(function (x) { return keep.indexOf(x) >= 0; }));  // 全選択でも明示する(keep未設定は公開されないため)
       }), n]);
     })));
 

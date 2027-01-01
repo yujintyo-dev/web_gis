@@ -300,7 +300,9 @@ def write_search(feats, outdir, label, group, precision, pack_mb):
 def convert(src, b, all_srcs, outdir):
     """1レイヤーを変換して outdir に書き出し、マニフェスト用の情報を返す"""
     precision = int(b.get("precision", 6))
-    keep = b.get("keep") or None
+    keep = b.get("keep")  # None=未設定(公開しない) / []=属性を残さない / [..]=残す属性
+    if keep is not None and not (isinstance(keep, list) and all(isinstance(k, str) for k in keep)):
+        return {"error": "build.keep は属性名の配列で指定してください"}
     cell = float(b.get("cell", 0.005))
     pack_mb = float(b.get("packMB", 20))
     info = {}
@@ -386,6 +388,7 @@ def dir_size(p):
 
 # ---------------- Leaflet(地図ライブラリ)を同梱 ----------------
 LEAFLET_VERSION = "1.9.4"
+LEAFLET_SHA512 = "nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA=="  # leaflet-1.9.4.tgz の期待ハッシュ(更新時はここも変える)
 
 
 def vendor_leaflet(out, cache):
@@ -394,6 +397,12 @@ def vendor_leaflet(out, cache):
     dl = os.path.join(cache, "dl")
     os.makedirs(dl, exist_ok=True)
     tgz = os.path.join(dl, "leaflet-%s.tgz" % LEAFLET_VERSION)
+    if os.path.exists(tgz):
+        with open(tgz, "rb") as fp:
+            cached = fp.read()
+        if base64.b64encode(hashlib.sha512(cached).digest()).decode() != LEAFLET_SHA512:
+            log("※ キャッシュのLeafletが期待ハッシュと一致しないため、取得し直します")
+            os.remove(tgz)
     if not os.path.exists(tgz):
         log("Leaflet %s を取得中…" % LEAFLET_VERSION)
         last = None
@@ -406,11 +415,7 @@ def vendor_leaflet(out, cache):
                     raise RuntimeError("想定外の取得先です: " + tar_url)
                 with urllib.request.urlopen(tar_url, timeout=120) as r:
                     data = r.read()
-                integ = meta["dist"].get("integrity", "")
-                if integ.startswith("sha512-"):
-                    ok = base64.b64encode(hashlib.sha512(data).digest()).decode() == integ[7:]
-                else:
-                    ok = hashlib.sha1(data).hexdigest() == meta["dist"].get("shasum")
+                ok = base64.b64encode(hashlib.sha512(data).digest()).decode() == LEAFLET_SHA512
                 if not ok:
                     raise RuntimeError("Leafletのハッシュが一致しません(改ざんまたは破損の可能性)")
                 with open(tgz, "wb") as fp:
@@ -510,6 +515,11 @@ def main():
     os.makedirs(a.cache, exist_ok=True)
     now = datetime.date.today().isoformat()
     entries = []
+    code_hash = hashlib.sha1()
+    for _fn in ("build.py", "make_tiles.py"):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _fn), "rb") as _fp:
+            code_hash.update(_fp.read())
+    code_sig = code_hash.hexdigest()
     used = set()
     for id_, src in srcs.items():
         b = (cl.get(id_) or {}).get("build") or {}
@@ -517,7 +527,7 @@ def main():
         extra = ""
         if (b.get("join") or {}).get("points") in srcs:
             extra = srcs[b["join"]["points"]].sig()
-        sig = hashlib.sha1((src.sig() + json.dumps(b_for_sig, sort_keys=True, ensure_ascii=False) + extra + "v1").encode()).hexdigest()
+        sig = hashlib.sha1((src.sig() + json.dumps(b_for_sig, sort_keys=True, ensure_ascii=False) + extra + code_sig + "v2").encode()).hexdigest()
         h = hashlib.md5(id_.encode("utf-8")).hexdigest()[:10]
         used.add(h)
         cdir = os.path.join(a.cache, h)
@@ -530,7 +540,12 @@ def main():
             except ValueError:
                 meta = None
         log("■", id_)
-        if meta and meta.get("sig") == sig:
+        if not bool((cl.get(id_) or {}).get("hidden")) and b.get("keep") is None:
+            # フェイルクローズ: 公開する属性を明示していないレイヤーは公開しない(全属性の誤公開防止)
+            info = {"error": "build.keep が未設定のため公開しません。管理画面の「データ変換」で公開する属性を選んでください(属性を残さない場合は keep: [])", "updated": now}
+            meta = {"sig": sig, "info": info}
+            log("  ✗", info["error"])
+        elif meta and meta.get("sig") == sig:
             log("  変更なし(前回の変換結果を再利用)")
         else:
             if os.path.exists(cdir):
@@ -557,7 +572,7 @@ def main():
         jj = b.get("join") or {}
         if jj.get("points") and jj.get("fields"):   # どの点レイヤーのどの属性を取り込んだか(ポップアップ設定の引き継ぎに使う)
             entry["joinFrom"] = {"points": jj["points"], "fields": list(jj["fields"])}
-        entry["keepAll"] = not b.get("keep")   # 属性を絞り込んでいない(元データの全属性を公開)
+        entry["keepAll"] = b.get("keep") is None   # keep未設定(全属性公開になるため公開しない)
         if info.get("error"):
             entry["error"] = info["error"]
         else:

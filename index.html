@@ -29,9 +29,20 @@
 
   <!-- 右上ボタン -->
   <div id="buttons">
-    <button id="btn-layers" aria-label="レイヤー">☰</button>
-    <button id="btn-locate" aria-label="現在地">◎</button>
+    <button id="btn-layers" aria-label="レイヤー">☰<span>レイヤー</span></button>
+    <button id="btn-locate" aria-label="現在地">◎<span>現在地</span></button>
     <button id="btn-print" aria-label="印刷" title="地図を印刷する">印刷</button>
+  </div>
+
+  <div id="panel-backdrop" hidden></div>
+  <div id="guide" hidden>
+    <strong>この地図の使い方</strong>
+    <ol>
+      <li>地番を検索して場所を探す</li>
+      <li>「レイヤー」で表示する情報を選ぶ</li>
+      <li>地図をタップして詳しい情報を見る</li>
+    </ol>
+    <button id="guide-close" type="button">閉じる</button>
   </div>
 
   <!-- レイヤーパネル -->

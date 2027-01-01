@@ -181,89 +181,6 @@
     }
   },
   "layers": {
-    "地番図/地番": {
-      "order": 10,
-      "visible": true,
-      "minZoom": 18,
-      "maxTiles": 80,
-      "style": {
-        "invisible": true
-      },
-      "labelField": "label",
-      "labelMinZoom": 18,
-      "popup": {
-        "enabled": false
-      },
-      "search": {
-        "groupLabel": "大字",
-        "groupMap": "oaza",
-        "display": "{group} {label}",
-        "zoom": 19,
-        "showLayers": [
-          "地番図/筆界"
-        ]
-      },
-      "download": {
-        "enabled": true,
-        "filename": "tiban_bango"
-      },
-      "build": {
-        "keep": [
-          "label",
-          "oazacd"
-        ],
-        "search": {
-          "label": "label",
-          "group": "oazacd"
-        }
-      }
-    },
-    "地番図/筆界": {
-      "order": 20,
-      "visible": true,
-      "minZoom": 16,
-      "maxTiles": 80,
-      "style": {
-        "color": "#c2410c",
-        "weight": 1,
-        "fillColor": "#fdba74",
-        "fillOpacity": 0.05
-      },
-      "popup": {
-        "fields": [
-          {
-            "key": "label",
-            "label": "地番"
-          },
-          {
-            "key": "oazacd",
-            "label": "大字",
-            "map": "oaza"
-          },
-          {
-            "key": "FUDEID",
-            "label": "筆ID"
-          }
-        ],
-        "maxFeatures": 1
-      },
-      "download": {
-        "enabled": true,
-        "filename": "tiban_hikkai"
-      },
-      "build": {
-        "keep": [
-          "FUDEID"
-        ],
-        "join": {
-          "points": "地番図/地番",
-          "fields": [
-            "label",
-            "oazacd"
-          ]
-        }
-      }
-    },
     "都市計画/用途地域": {
       "order": 10,
       "visible": false,
@@ -382,7 +299,8 @@
             "label",
             "oazacd"
           ]
-        }
+        },
+        "keep": []
       },
       "minZoom": 17,
       "popup": {
@@ -434,6 +352,14 @@
       }
     },
     "ハザードマップ/急傾斜地": {
+      "build": {
+        "keep": [
+          "ID",
+          "GENSHO",
+          "KUBUN",
+          "JIMUSHO"
+        ]
+      },
       "minZoom": 14,
       "popup": {
         "fields": [
@@ -453,6 +379,14 @@
       }
     },
     "ハザードマップ/地すべり": {
+      "build": {
+        "keep": [
+          "ID",
+          "GENSHO",
+          "KUBUN",
+          "JIMUSHO"
+        ]
+      },
       "minZoom": 14,
       "popup": {
         "fields": [
@@ -472,6 +406,14 @@
       }
     },
     "ハザードマップ/土石流": {
+      "build": {
+        "keep": [
+          "ID",
+          "GENSHO",
+          "KUBUN",
+          "JIMUSHO"
+        ]
+      },
       "minZoom": 14,
       "popup": {
         "fields": [
@@ -501,34 +443,33 @@
       {
         "id": "notemvdutp1h",
         "title": "用途地域",
-        "body": "## 用途地域\n注意事項１\n注意事項２",
+        "body": "## 用途地域\n用途地域は、都市計画で定められた土地利用のルールです。\nこの地図は参考図です。正確な内容は担当課にご確認ください。",
         "layers": [
           "都市計画/用途地域"
-        ],
-        "autoOpen": true
+        ]
       },
       {
         "id": "notemvgqgaqv",
         "title": "ハザードマップ",
-        "body": "## ハザードマップ\n・ここに注意事項を書きます\n・1行が1項目になります",
+        "body": "## ハザードマップ\n急傾斜地・地すべり・土石流の警戒区域などを表示しています。\nこの地図は参考図です。正確な内容や避難に関する情報は、担当課や公式の防災情報でご確認ください。",
         "layers": [
           "ハザードマップ/土石流",
           "ハザードマップ/地すべり",
           "ハザードマップ/急傾斜地"
-        ],
-        "dept": "テスト管理課",
-        "contact": "0123-456-789"
+        ]
       }
     ]
   },
   "searchExample": "今市本町　1-1",
   "notice2": {
+    "enabled": false,
+    "text": "",
     "link": {
-      "type": "popup",
-      "title": "テスト",
-      "body": "てすと"
-    },
-    "enabled": true,
-    "text": "テスト"
+      "type": "none",
+      "text": "",
+      "url": "",
+      "title": "",
+      "body": ""
+    }
   }
 }

@@ -512,6 +512,7 @@
     var color = (cfg.style && (cfg.style.fillColor || cfg.style.color)) || '#999';
     var upd = (cfg.updated && conf.showUpdated !== false) ? '<div class="upd">データ更新: ' + esc(cfg.updatedLabel || cfg.updated) + '</div>' : '';
     if (cfg.source) upd += '<div class="upd">出典: ' + esc(cfg.source) + '</div>';
+    if (cfg.description) upd += '<div class="upd group-desc">' + esc(cfg.description) + '</div>';
     item.innerHTML =
       '<label><input type="checkbox"' + (st.visible ? ' checked' : '') + '>' +
       '<span class="swatch" style="border-color:' + esc(color) + ';background:' + esc((cfg.style && cfg.style.fillColor) || 'transparent') + '"></span>' +
@@ -694,8 +695,20 @@
   $('note-modal').addEventListener('click', function (e) { if (e.target === $('note-modal')) closeNotes(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('note-modal').hidden) closeNotes(); });
 
-  $('btn-layers').addEventListener('click', function () { $('panel').hidden = !$('panel').hidden; });
-  $('panel-close').addEventListener('click', function () { $('panel').hidden = true; });
+  function setPanel(open) { $('panel').hidden = !open; $('panel-backdrop').hidden = !open; }
+  $('btn-layers').addEventListener('click', function () { setPanel($('panel').hidden); });
+  $('panel-close').addEventListener('click', function () { setPanel(false); });
+  $('panel-backdrop').addEventListener('click', function () { setPanel(false); });
+  // 初回だけ使い方ガイドを表示する
+  try {
+    if (!localStorage.getItem('gis_guide_done')) {
+      $('guide').hidden = false;
+      $('guide-close').addEventListener('click', function () {
+        $('guide').hidden = true;
+        try { localStorage.setItem('gis_guide_done', '1'); } catch (e) {}
+      });
+    }
+  } catch (e) {}
 
   // ================= 現在地 =================
   var locMarker = null;
@@ -1066,6 +1079,7 @@
     var st = document.documentElement.style;
     st.setProperty('--pw', pw + 'px'); st.setProperty('--ph', ph + 'px');
     st.setProperty('--ps', String(Math.min(1, ((window.innerWidth || pw) - 24) / pw)));
+    st.setProperty('--print-bar-h', $('print-bar').offsetHeight + 'px');  // 操作バーが折り返しても用紙と重ならないように
     map.invalidateSize();
     updatePrintInfo();
   }
@@ -1087,7 +1101,7 @@
   function enterPrint(auto) {
     if (printOn) return;
     printOn = true; autoPrint = !!auto;
-    map.closePopup(); highlight.clearLayers(); $('search-results').hidden = true; $('panel').hidden = true; $('note-modal').hidden = true;
+    map.closePopup(); highlight.clearLayers(); $('search-results').hidden = true; $('panel').hidden = true; $('panel-backdrop').hidden = true; $('guide').hidden = true; $('note-modal').hidden = true;
     document.body.classList.add('print-mode');
     applyPaper();
     if (auto) { map.invalidateSize(); updatePrintInfo(); } else { window.scrollTo(0, 0); waitLoaded(); }
