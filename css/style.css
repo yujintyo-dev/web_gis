@@ -223,7 +223,8 @@ body.print-mode #print-bar {
 #pp-state { color: #495057; font-size: 12px; flex: 1 1 160px; }
 @media (max-width: 640px) {
   body.print-mode #print-bar { gap: 4px 8px; padding: 6px 8px; font-size: 12px; box-sizing: border-box; }
-  #print-bar input[type=text] { width: 110px; }
+  #print-bar input[type=text] { width: 90px; max-width: 32vw; }
+  #print-bar > * { max-width: 100%; box-sizing: border-box; }
   #pp-state { flex-basis: 100%; order: 10; }
 }
 
