@@ -1176,6 +1176,23 @@
     var fmt = function (v) { var s = v === undefined ? '(なし)' : JSON.stringify(v); return s.length > 60 ? s.slice(0, 60) + '…' : s; };
     out.push(path + ': ' + fmt(a) + ' → ' + fmt(b));
   }
+  // 設定の読み込み(手元のconfig.jsonから編集を続ける/バックアップから復元する)
+  $('btn-import').addEventListener('click', function () { $('file-import').click(); });
+  $('file-import').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    f.text().then(function (text) {
+      var c;
+      try { c = JSON.parse(text); } catch (err) { alert('JSONとして読み込めませんでした'); return; }
+      if (!c || typeof c !== 'object' || Array.isArray(c)) { alert('config.jsonの形式ではありません'); return; }
+      if (!confirm('今編集中の設定を、読み込んだ設定で置き換えますか?')) return;
+      config = c;
+      dirty = true;
+      var s = $('state'); s.textContent = '設定を読み込みました(未保存の変更あり)'; s.className = 'dirty';
+      renderTree(); renderEditor();
+    }).catch(function () { alert('ファイルを読み込めませんでした'); });
+  });
   $('btn-diff').addEventListener('click', function () {
     if (!origConfig) { alert('まだ読み込みが終わっていません'); return; }
     var out = [];
