@@ -55,6 +55,19 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
   overflow-y: auto; box-shadow: -2px 0 10px rgba(0,0,0,.3);
 }
 #panel[hidden] { display: none; }
+@media (max-width: 640px) {
+  /* スマホでは下から出る形にして、地図を見ながら選べるようにする */
+  #panel {
+    left: 0; right: 0; top: auto; bottom: var(--notice-h); width: auto;
+    max-height: 55dvh; border-radius: 14px 14px 0 0;
+    padding-top: 10px; box-shadow: 0 -2px 12px rgba(0,0,0,.3);
+  }
+  .panel-head::before {
+    content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 4px; border-radius: 2px; background: #ced4da;
+  }
+  .panel-head { position: relative; padding-top: 8px; }
+}
 .panel-head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
 .panel-head button { border: 0; background: none; font-size: 20px; cursor: pointer; }
 #panel h3 { margin: 16px 0 6px; font-size: 13px; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
