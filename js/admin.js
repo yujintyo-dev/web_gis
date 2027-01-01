@@ -4,6 +4,7 @@
 
   var manifest = { layers: [] };
   var config = {};
+  var origConfig = null;
   var mById = {};
   var sel = { t: 'global' };      // 選択中: global / maps / terms / cat / layer
   var termsSel = null;            // 利用規約・注意事項: 編集中のタブID
@@ -1161,6 +1162,27 @@
     if (config.notice2 && config.notice2.until && String(config.notice2.until) < new Date().toISOString().slice(0, 10)) warns.push('お知らせ(案内帯2)の掲載期限が過ぎているため表示されません');
     return warns;
   }
+  // 変更点の確認: 読み込み時点と今の設定を比べる
+  function diffLines(a, b, path, out) {
+    if (JSON.stringify(a) === JSON.stringify(b)) return;
+    var ao = a && typeof a === 'object', bo = b && typeof b === 'object';
+    if (ao && bo) {
+      var keys = {};
+      Object.keys(a).forEach(function (k) { keys[k] = true; });
+      Object.keys(b).forEach(function (k) { keys[k] = true; });
+      Object.keys(keys).forEach(function (k) { diffLines(a[k], b[k], path ? path + ' / ' + k : k, out); });
+      return;
+    }
+    var fmt = function (v) { var s = v === undefined ? '(なし)' : JSON.stringify(v); return s.length > 60 ? s.slice(0, 60) + '…' : s; };
+    out.push(path + ': ' + fmt(a) + ' → ' + fmt(b));
+  }
+  $('btn-diff').addEventListener('click', function () {
+    if (!origConfig) { alert('まだ読み込みが終わっていません'); return; }
+    var out = [];
+    diffLines(origConfig, JSON.parse(configText()), '', out);
+    if (!out.length) { alert('読み込み時点から変更はありません'); return; }
+    alert('変更点 ' + out.length + ' 件:\n\n・' + out.slice(0, 50).join('\n・') + (out.length > 50 ? '\n…ほか ' + (out.length - 50) + ' 件' : ''));
+  });
   $('btn-dl').addEventListener('click', function () {
     var warns = preCheck();
     if (warns.length && !confirm('公開前チェックで気になる点があります:\n\n・' + warns.join('\n・') + '\n\nこのままダウンロードしますか?')) return;
@@ -1189,6 +1211,7 @@
   Promise.all([fetchJSON('manifest.json', false), fetchJSON('config.json', true).catch(function () { return {}; })]).then(function (res) {
     manifest = res[0] || { layers: [] };
     config = res[1] || {};
+    origConfig = JSON.parse(configText());  // 変更点確認用に読み込み時点を控える
     manifest.layers.forEach(function (m) { mById[m.id] = m; });
     $('state').textContent = '読み込み完了';
     renderTree();
