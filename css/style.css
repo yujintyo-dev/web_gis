@@ -247,6 +247,10 @@ body.print-mode #print-head { display: flex; justify-content: space-between; ali
 #ph-title { font-size: 18px; font-weight: 700; line-height: 1.3; }
 #ph-meta { font-size: 11px; line-height: 1.4; text-align: right; color: #333; white-space: nowrap; }
 body.print-mode #print-foot { display: block; flex: none; padding-top: 4px; font-size: 10px; line-height: 1.4; }
+#pf-main { display: flex; gap: 12px; align-items: flex-start; }
+#pf-notes { flex: 1 1 auto; }
+#pf-qr { flex: none; text-align: center; font-size: 9px; }
+#pf-qr svg { width: 84px; height: 84px; display: block; }
 #pf-legend { column-width: 190px; column-gap: 14px; }
 .pf-item { break-inside: avoid; margin: 0 0 4px; }
 .pf-name { display: flex; align-items: center; gap: 5px; font-weight: 700; }

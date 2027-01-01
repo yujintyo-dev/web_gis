@@ -1181,6 +1181,15 @@
     add(meta.length ? 'データ: ' + meta.join('、') : '');
     [].concat(conf.attribution || []).forEach(function (a) { add('出典: ' + a); });
     try { add('利用規約: ' + new URL('terms.html', location.href).href); } catch (e) {}
+    // 印刷物から同じ場所を開けるQRコード
+    try {
+      var c = map.getCenter();
+      var ids = states.filter(function (s) { return s.visible; }).map(function (s) { return s.cfg.id; });
+      var url = location.origin + location.pathname + '#map=' + map.getZoom() + '/' + c.lat.toFixed(6) + '/' + c.lng.toFixed(6) +
+        (ids.length ? '&layers=' + ids.map(encodeURIComponent).join(',') : '');
+      var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+      $('pf-qr').innerHTML = qr.createSvgTag({ cellSize: 3, margin: 8, scalable: true }) + '<div>スマホで同じ場所を開く</div>';
+    } catch (e) { $('pf-qr').innerHTML = ''; }
   }
   function applyPaper() {
     var size = $('pp-size').value || 'A4';
