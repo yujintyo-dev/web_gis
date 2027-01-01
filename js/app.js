@@ -449,7 +449,16 @@
       qr.make();
       $('share-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
     } catch (e) { $('share-qr').textContent = location.href; }
+    $('share-url').value = location.href;
+    $('share-copy').textContent = 'コピー';
     $('share-modal').hidden = false;
+  });
+  $('share-copy').addEventListener('click', function () {
+    var inp = $('share-url');
+    inp.select();
+    var done = function () { $('share-copy').textContent = 'コピーしました'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, function () { document.execCommand('copy'); done(); });
+    else { document.execCommand('copy'); done(); }
   });
   $('share-close').addEventListener('click', function () { $('share-modal').hidden = true; });
   $('share-modal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
