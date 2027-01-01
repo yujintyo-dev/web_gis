@@ -1327,9 +1327,9 @@
       syncAll();
     })
     .catch(function (e) {
-      alert('設定の読み込みに失敗しました。\n' + e.message +
-        '\n\n【公開サイトの場合】GitHub Actions のビルド完了まで数分かかります(初回)。' +
-        '\n【手元(Live Server)の場合】先に「python tools/build.py」を実行し、できた _site フォルダの index.html を開いてください。');
+      console.warn('読み込み失敗: ' + e.message);
+      $('load-error').hidden = false;
       map.setView([35.68, 139.76], 15); setBase('std');
     });
+  $('load-retry').addEventListener('click', function () { location.reload(); });
 })();

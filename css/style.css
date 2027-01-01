@@ -54,6 +54,8 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
   padding: 8px 12px; font-size: 14px; max-width: calc(100% - 20px); white-space: nowrap;
 }
 #measure-bar[hidden] { display: none; }
+#load-error { position: absolute; inset: 0; z-index: 1300; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+#load-error[hidden] { display: none; }
 #share-modal { position: absolute; inset: 0; z-index: 1200; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 #share-modal[hidden] { display: none; }
 .share-box { background: #fff; border-radius: 12px; padding: 18px; text-align: center; max-width: calc(100% - 40px); }
