@@ -45,7 +45,7 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
 #guide ol { margin: 6px 0 10px; padding-left: 1.4em; line-height: 1.7; }
 #guide button { font: inherit; padding: 6px 16px; border: 0; border-radius: 6px; background: #1c7ed6; color: #fff; font-weight: 700; cursor: pointer; }
 /* 文字のボタン(アイコンだと意味が伝わりにくいため) */
-#buttons #btn-print, #buttons #btn-measure { font-size: 13px; font-weight: 700; line-height: 1; padding: 0; color: #1864ab; }
+#buttons #btn-print, #buttons #btn-measure, #buttons #btn-share { font-size: 13px; font-weight: 700; line-height: 1; padding: 0; color: #1864ab; }
 #buttons #btn-measure.on { background: #1864ab; color: #fff; }
 #measure-bar {
   position: absolute; z-index: 1150; left: 50%; transform: translateX(-50%);
@@ -54,6 +54,12 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
   padding: 8px 12px; font-size: 14px; max-width: calc(100% - 20px); white-space: nowrap;
 }
 #measure-bar[hidden] { display: none; }
+#share-modal { position: absolute; inset: 0; z-index: 1200; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+#share-modal[hidden] { display: none; }
+.share-box { background: #fff; border-radius: 12px; padding: 18px; text-align: center; max-width: calc(100% - 40px); }
+.share-box p { font-size: 13px; color: #555; margin: 10px 0; }
+.share-box button { font: inherit; padding: 6px 18px; border: 1px solid #ced4da; border-radius: 6px; background: #f8f9fa; cursor: pointer; }
+#share-qr svg { width: 220px; height: 220px; }
 #measure-bar button { font: inherit; padding: 4px 10px; border: 1px solid #ced4da; border-radius: 6px; background: #f8f9fa; cursor: pointer; }
 
 /* パネル */

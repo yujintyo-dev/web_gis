@@ -440,6 +440,19 @@
     else { map.closePopup(); $('measure-text').textContent = measureText(); }
   }
   $('btn-measure').addEventListener('click', function () { setMeasuring(!measuring); });
+  // QRコードで共有(今のURLをそのまま符号化)
+  $('btn-share').addEventListener('click', function () {
+    updateHash();
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(location.href);
+      qr.make();
+      $('share-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+    } catch (e) { $('share-qr').textContent = location.href; }
+    $('share-modal').hidden = false;
+  });
+  $('share-close').addEventListener('click', function () { $('share-modal').hidden = true; });
+  $('share-modal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   $('measure-close').addEventListener('click', function () { setMeasuring(false); });
   $('measure-clear').addEventListener('click', function () { mPts = []; drawMeasure(); });
   map.on('popupclose', function () { highlight.clearLayers(); });

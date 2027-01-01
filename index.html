@@ -36,10 +36,19 @@
   <div id="buttons">
     <button id="btn-layers" aria-label="レイヤー">☰<span>レイヤー</span></button>
     <button id="btn-locate" aria-label="現在地">◎<span>現在地</span></button>
+    <button id="btn-share" aria-label="共有" title="QRコードで共有">共有</button>
     <button id="btn-measure" aria-label="計測" title="距離・面積を測る">計測</button>
     <button id="btn-print" aria-label="印刷" title="地図を印刷する">印刷</button>
   </div>
 
+  <div id="share-modal" hidden>
+    <div class="share-box">
+      <strong>この場所を共有</strong>
+      <div id="share-qr"></div>
+      <p>スマホのカメラで読み取ると、同じ場所・同じ表示で開けます。</p>
+      <button id="share-close" type="button">閉じる</button>
+    </div>
+  </div>
   <div id="measure-bar" hidden>
     <span id="measure-text">地図をタップして点を追加</span>
     <button id="measure-clear" type="button">クリア</button>
@@ -106,6 +115,7 @@
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/qrcode.js"></script>
   <script src="js/common.js"></script>
   <script src="js/app.js"></script>
 </body>
