@@ -1014,6 +1014,7 @@
   function setupNotice2(n2) {
     var box = $('notice2'), lk = n2.link || {}, a = $('notice2-link');
     var text = String(n2.text || '').trim();
+    if (n2.until && String(n2.until) < new Date().toISOString().slice(0, 10)) { box.hidden = true; return; }  // 掲載期限を過ぎたら自動で消す
     if (n2.enabled !== true || !text) { box.hidden = true; return; }
     $('notice2-text').textContent = text;
     var label = String(lk.text || '').trim() || (lk.type === 'url' ? '▶ 詳しくはこちら' : '▶ 詳しく見る');

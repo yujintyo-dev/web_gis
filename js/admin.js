@@ -596,6 +596,10 @@
     t2.value = n2.text || '';
     t2.addEventListener('change', function () { set2(['text'], t2.value.replace(/\s*\n\s*/g, ' ').trim()); });
     ed.appendChild(row('文章', t2, '1行で表示されます(改行はスペースになります)'));
+    var untilIn = h('input', { type: 'date' });
+    untilIn.value = n2.until || '';
+    untilIn.addEventListener('change', function () { set2(['until'], untilIn.value || undefined); });
+    ed.appendChild(row('掲載期限', untilIn, 'この日を過ぎると自動で表示されなくなります。空欄なら期限なし'));
     ed.appendChild(row('リンク', sel_(lk2.type || 'none', [{ v: 'none', t: 'リンクなし' }, { v: 'url', t: '指定したURLを開く' }, { v: 'popup', t: 'ポップアップで文章を表示する' }], function (v) {
       set2(['link', 'type'], v === 'none' ? undefined : v); renderEditor();
     })));
@@ -1154,6 +1158,7 @@
     if (!terms.dept && !config.dept) warns.push('問い合わせ先の担当課が空欄です');
     if (!terms.contact && !config.contact) warns.push('問い合わせ先の連絡先が空欄です');
     if (config.notice2 && config.notice2.enabled && !String(config.notice2.text || '').trim()) warns.push('お知らせ(案内帯2)が有効ですが文章が空です');
+    if (config.notice2 && config.notice2.until && String(config.notice2.until) < new Date().toISOString().slice(0, 10)) warns.push('お知らせ(案内帯2)の掲載期限が過ぎているため表示されません');
     return warns;
   }
   $('btn-dl').addEventListener('click', function () {
