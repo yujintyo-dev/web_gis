@@ -399,8 +399,49 @@
   }
   map.on('click', function (e) {
     $('search-results').hidden = true;
+    if (measuring) { addMeasurePoint(e.latlng); return; }
     showInfoAt(e.latlng);
   });
+
+  // ================= 計測(距離・面積、目安) =================
+  var measuring = false, mPts = [], mLine = null, mPoly = null, mMarks = [];
+  function fmtDist(m) { return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : m.toFixed(1) + ' m'; }
+  function fmtArea(a) { return a >= 10000 ? (a / 10000).toFixed(2) + ' ha' : a.toFixed(1) + ' ㎡'; }
+  function measureText() {
+    if (!mPts.length) return '地図をタップして点を追加';
+    var d = 0;
+    for (var i = 1; i < mPts.length; i++) d += mPts[i - 1].distanceTo(mPts[i]);
+    var s = '距離 ' + fmtDist(d);
+    if (mPts.length >= 3) {  // 面積は平面近似(目安)
+      var lat0 = mPts[0].lat * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540, a = 0;
+      for (var j = 0; j < mPts.length; j++) {
+        var p = mPts[j], q = mPts[(j + 1) % mPts.length];
+        a += (p.lng * kx) * (q.lat * ky) - (q.lng * kx) * (p.lat * ky);
+      }
+      s += ' / 面積 ' + fmtArea(Math.abs(a) / 2);
+    }
+    return s + '(目安)';
+  }
+  function drawMeasure() {
+    if (mLine) { map.removeLayer(mLine); mLine = null; }
+    if (mPoly) { map.removeLayer(mPoly); mPoly = null; }
+    mMarks.forEach(function (m) { map.removeLayer(m); }); mMarks = [];
+    if (mPts.length >= 3) mPoly = L.polygon(mPts, { color: '#e8590c', weight: 2, fillOpacity: .12 }).addTo(map);
+    if (mPts.length >= 2) mLine = L.polyline(mPts, { color: '#e8590c', weight: 3 }).addTo(map);
+    mPts.forEach(function (p) { mMarks.push(L.circleMarker(p, { radius: 5, color: '#e8590c', fillColor: '#fff', fillOpacity: 1 }).addTo(map)); });
+    $('measure-text').textContent = measureText();
+  }
+  function addMeasurePoint(ll) { mPts.push(ll); drawMeasure(); }
+  function setMeasuring(on) {
+    measuring = on;
+    $('measure-bar').hidden = !on;
+    $('btn-measure').classList.toggle('on', on);
+    if (!on) { mPts = []; drawMeasure(); }
+    else { map.closePopup(); $('measure-text').textContent = measureText(); }
+  }
+  $('btn-measure').addEventListener('click', function () { setMeasuring(!measuring); });
+  $('measure-close').addEventListener('click', function () { setMeasuring(false); });
+  $('measure-clear').addEventListener('click', function () { mPts = []; drawMeasure(); });
   map.on('popupclose', function () { highlight.clearLayers(); });
 
   // ================= ダウンロード =================
