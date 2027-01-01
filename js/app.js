@@ -377,11 +377,15 @@
   }
   // 指定位置の情報をまとめて表示(上にあるレイヤーから順に)
   function showInfoAt(ll) {
-    var html = '', all = [];
+    var html = '', all = [], seen = {};
     for (var i = states.length - 1; i >= 0; i--) {
       var st = states[i], pc = st.cfg.popup || {};
       if (st.kind === 'raster' || pc.enabled === false || !st.visible) continue;
       findHits(st, ll, pc.maxFeatures || 1).forEach(function (f) {
+        // 同じ項目・同じ値のセクションが重なる場合(地番一覧と地番図など)は1つだけ出す
+        var sig = (pc.fields || []).map(function (x) { var k = typeof x === 'string' ? x : x.key; return k + '=' + ((f.properties || {})[k] != null ? (f.properties || {})[k] : ''); }).join('|');
+        if (sig && seen[sig]) { all.push(f); return; }
+        if (sig) seen[sig] = true;
         html += popupSection(st, f);
         if (st.cfg.popup && st.cfg.popup.highlight === false) return;
         all.push(f);
@@ -523,7 +527,8 @@
     var rg = item.querySelector('input[type=range]');
     st.hint = item.querySelector('.hint');
     st.checkbox = cb;
-    cb.addEventListener('change', function () { setVisible(st, cb.checked); afterVisibilityChange(); if (cb.checked) notesOnSelect([st]); });
+    rg.hidden = !st.visible;
+    cb.addEventListener('change', function () { rg.hidden = !cb.checked; setVisible(st, cb.checked); afterVisibilityChange(); if (cb.checked) notesOnSelect([st]); });
     rg.addEventListener('input', function () { setOpacity(st, parseFloat(rg.value)); });
     appendRow(item, 'dl-row', dlButtons(st));
     return item;
@@ -572,7 +577,8 @@
     var dls = [];
     members.forEach(function (s) { dls = dls.concat(dlButtons(s, members.length > 1 ? s.cfg.name : '')); });
     appendRow(item, 'dl-row', dls);
-    cb.addEventListener('change', function () { setVisible(members[0], cb.checked); afterVisibilityChange(); if (cb.checked) notesOnSelect(members); });
+    rg.hidden = !members[0].visible;
+    cb.addEventListener('change', function () { rg.hidden = !cb.checked; setVisible(members[0], cb.checked); afterVisibilityChange(); if (cb.checked) notesOnSelect(members); });
     groupBoxes.push({ cb: cb, node: n });
     return item;
   }
@@ -874,6 +880,7 @@
 
   function goTo(h) {
     resultsEl.hidden = true;
+    $('search-hint').hidden = true;  // 選んだら案内は消して地図を見やすくする
     var sc = h.st.cfg.search || {};
     // 関連レイヤーを自動でONにする
     var ids = [h.st.cfg.id].concat(sc.showLayers || []);

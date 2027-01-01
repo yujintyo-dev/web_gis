@@ -72,10 +72,10 @@ html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Hi
 }
 .leaflet-bottom { bottom: var(--notice-h); }
 .leaflet-bottom.leaflet-left { margin-bottom: 22px; }
-.leaflet-control-zoom { display: none; } /* スマホではピンチ操作。PCは下の @media で表示 */
+.leaflet-top.leaflet-left { top: calc(var(--search-h) + 6px); } /* 拡大・縮小ボタンは常時表示(ピンチに慣れていない人向け) */
 /* 拡大縮小ボタンは、検索欄(案内を含む)の下に置く。--search-h は app.js が検索欄の高さから設定 */
 :root { --search-h: 52px; }
-@media (hover: hover) { .leaflet-control-zoom { display: block; } .leaflet-top.leaflet-left { top: calc(var(--search-h) + 6px); } }
+
 
 /* 地番ラベル */
 .parcel-label {
@@ -199,6 +199,11 @@ body.print-mode #print-bar {
 #print-bar button.pp-main { background: #1c7ed6; color: #fff; border-color: #1c7ed6; font-weight: 700; }
 #print-bar button:disabled { opacity: .5; cursor: wait; }
 #pp-state { color: #495057; font-size: 12px; flex: 1 1 160px; }
+@media (max-width: 640px) {
+  body.print-mode #print-bar { gap: 4px 8px; padding: 6px 8px; font-size: 12px; box-sizing: border-box; }
+  #print-bar input[type=text] { width: 110px; }
+  #pp-state { flex-basis: 100%; order: 10; }
+}
 
 body.print-mode #sheet {
   position: relative; inset: auto; left: 50%; width: var(--pw); height: var(--ph);
