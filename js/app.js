@@ -529,7 +529,7 @@
     var c = map.getCenter();
     var ids = states.filter(function (s) { return s.visible; }).map(function (s) { return s.cfg.id; });
     var h = '#map=' + map.getZoom() + '/' + c.lat.toFixed(6) + '/' + c.lng.toFixed(6) +
-      (ids.length ? '&layers=' + ids.map(encodeURIComponent).join(',') : '');
+      '&layers=' + ids.map(encodeURIComponent).join(',');
     try { history.replaceState(null, '', h); } catch (e) {}
   }
   function parseHash() {
@@ -541,9 +541,9 @@
       });
       if (out.map) {
         var p = out.map.split('/').map(Number);
-        if (p.length === 3 && p.every(isFinite)) out.view = { zoom: p[0], lat: p[1], lng: p[2] };
+        if (p.length === 3 && p.every(isFinite) && p[0] >= 0 && p[0] <= 22 && Math.abs(p[1]) <= 85 && Math.abs(p[2]) <= 180) out.view = { zoom: p[0], lat: p[1], lng: p[2] };
       }
-      if (out.layers != null) out.layerIds = out.layers.split(',').filter(Boolean).map(decodeURIComponent);
+      if (out.layers != null) out.layerIds = out.layers.split(',').filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
     } catch (e) {}
     return out;
   }
@@ -868,7 +868,9 @@
     return tpl.replace(/\{([^}]+)\}/g, function (m, k) { return props && props[k] != null ? props[k] : ''; });
   }
 
+  var searchSeq = 0;
   function doSearch(query) {
+    var seq = ++searchSeq;
     var terms = query.normalize('NFKC').split(/\s+/).map(normalize).filter(Boolean);
     if (!terms.length) { resultsEl.hidden = true; return; }
     var targets = states.filter(function (st) { return st.cfg.search && (st.cfg.search.index || st.cfg.search.fields); });
@@ -927,8 +929,10 @@
         return hits;
       });
     });
-    // 住所検索(国土地理院のAPI。入力した住所が地理院に送られます)
-    var addrJob = fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(query))
+    // 住所検索(国土地理院のAPI)。地番らしい入力(数字・ハイフン中心、「大字名 地番」)は送らない
+    var qn = query.normalize('NFKC').trim();
+    var parcelLike = /^[\d\-\s]+$/.test(qn) || /^\S+\s+[\d\-]+$/.test(qn);
+    var addrJob = parcelLike ? Promise.resolve([]) : fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(query))
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) {
         return (Array.isArray(list) ? list : []).slice(0, 10).map(function (x) {
@@ -937,6 +941,7 @@
         }).filter(function (h) { return isFinite(h.lon) && isFinite(h.lat) && h.title; });
       }).catch(function () { return []; });
     Promise.all(jobs.concat([addrJob])).then(function (lists) {
+      if (seq !== searchSeq) return;  // 古い検索結果は捨てる
       var hits = [].concat.apply([], lists);
       if (!hits.length) {
         showMessage('該当するものが見つかりません。' + (shardStates().length ? '大字名と地番はスペースで区切って入力してください(例: ' + exampleText() + ')' : ''));
@@ -1042,7 +1047,7 @@
   function setupNotice2(n2) {
     var box = $('notice2'), lk = n2.link || {}, a = $('notice2-link');
     var text = String(n2.text || '').trim();
-    if (n2.until && String(n2.until) < new Date().toISOString().slice(0, 10)) { box.hidden = true; return; }  // 掲載期限を過ぎたら自動で消す
+    if (n2.until && String(n2.until) < new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) { box.hidden = true; return; }  // 掲載期限(日本時間)を過ぎたら自動で消す
     if (n2.enabled !== true || !text) { box.hidden = true; return; }
     $('notice2-text').textContent = text;
     var label = String(lk.text || '').trim() || (lk.type === 'url' ? '▶ 詳しくはこちら' : '▶ 詳しく見る');
@@ -1317,6 +1322,7 @@
         stById[cfg.id] = st;
       });
       buildPanel();
+      if (shared.layerIds) notesOnSelect(states.filter(function (s) { return s.visible; }));
       hashReady = true; updateHash();
       showStatus(map.getCenter());
       // 検索機能: 管理画面でオフにしたとき、または検索できるレイヤーが無いとき(地番データが無い場合など)は、検索欄を出さない

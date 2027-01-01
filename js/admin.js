@@ -1157,7 +1157,7 @@
     if (!terms.dept && !config.dept) warns.push('問い合わせ先の担当課が空欄です');
     if (!terms.contact && !config.contact) warns.push('問い合わせ先の連絡先が空欄です');
     if (config.notice2 && config.notice2.enabled && !String(config.notice2.text || '').trim()) warns.push('お知らせ(案内帯2)が有効ですが文章が空です');
-    if (config.notice2 && config.notice2.until && String(config.notice2.until) < new Date().toISOString().slice(0, 10)) warns.push('お知らせ(案内帯2)の掲載期限が過ぎているため表示されません');
+    if (config.notice2 && config.notice2.until && String(config.notice2.until) < new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) warns.push('お知らせ(案内帯2)の掲載期限が過ぎているため表示されません');
     return warns;
   }
   // 変更点の確認: 読み込み時点と今の設定を比べる
@@ -1180,10 +1180,16 @@
     var f = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { alert('ファイルが大きすぎます(2MBまで)'); return; }
     f.text().then(function (text) {
       var c;
       try { c = JSON.parse(text); } catch (err) { alert('JSONとして読み込めませんでした'); return; }
-      if (!c || typeof c !== 'object' || Array.isArray(c)) { alert('config.jsonの形式ではありません'); return; }
+      var isObj = function (v) { return v == null || (typeof v === 'object' && !Array.isArray(v)); };
+      if (!c || typeof c !== 'object' || Array.isArray(c) ||
+          !isObj(c.layers) || !isObj(c.categories) || !isObj(c.terms) || !isObj(c.notice) || !isObj(c.notice2) || !isObj(c.map) ||
+          (c.map && c.map.center != null && !(Array.isArray(c.map.center) && c.map.center.length === 2 && c.map.center.every(isFinite)))) {
+        alert('config.jsonの形式ではありません(読み込みを中止しました)'); return;
+      }
       if (!confirm('今編集中の設定を、読み込んだ設定で置き換えますか?')) return;
       config = c;
       dirty = true;
