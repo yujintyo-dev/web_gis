@@ -514,7 +514,7 @@
     var item = document.createElement('div');
     item.className = 'layer-item';
     var color = (cfg.style && (cfg.style.fillColor || cfg.style.color)) || '#999';
-    var upd = (cfg.updated && conf.showUpdated !== false) ? '<div class="upd">データ更新: ' + esc(cfg.updatedLabel || cfg.updated) + '</div>' : '';
+    var upd = (cfg.updatedLabel && conf.showUpdated !== false) ? '<div class="upd">データ時点: ' + esc(cfg.updatedLabel) + '</div>' : '';
     if (cfg.source) upd += '<div class="upd">出典: ' + esc(cfg.source) + '</div>';
     if (cfg.description) upd += '<div class="upd group-desc">' + esc(cfg.description) + '</div>';
     item.innerHTML =
@@ -550,11 +550,11 @@
     // データ更新日・出典(中のレイヤーをまとめて)
     var upds = [], srcs = [];
     members.forEach(function (s) {
-      var u = s.cfg.updated && conf.showUpdated !== false ? String(s.cfg.updatedLabel || s.cfg.updated) : '';
+      var u = s.cfg.updatedLabel && conf.showUpdated !== false ? String(s.cfg.updatedLabel) : '';
       if (u && upds.indexOf(u) < 0) upds.push(u);
       if (s.cfg.source && srcs.indexOf(s.cfg.source) < 0) srcs.push(String(s.cfg.source));
     });
-    [['データ更新: ', upds], ['出典: ', srcs]].forEach(function (p) {
+    [['データ時点: ', upds], ['出典: ', srcs]].forEach(function (p) {
       if (!p[1].length) return;
       var e = document.createElement('div'); e.className = 'upd'; e.textContent = p[0] + p[1].join('、'); item.appendChild(e);
     });
@@ -1069,7 +1069,7 @@
     states.slice().reverse().forEach(function (st) {
       if (st.kind === 'raster' || !isShown(st)) return;
       var bits = [];
-      if (st.cfg.updated && conf.showUpdated !== false) bits.push('データ更新 ' + (st.cfg.updatedLabel || st.cfg.updated));
+      if (st.cfg.updatedLabel && conf.showUpdated !== false) bits.push('データ時点 ' + st.cfg.updatedLabel);
       if (st.cfg.source) bits.push('出典 ' + st.cfg.source);
       if (bits.length) meta.push(st.cfg.name + '(' + bits.join(' / ') + ')');
     });

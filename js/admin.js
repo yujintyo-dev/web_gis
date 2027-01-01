@@ -260,7 +260,7 @@
       'オフにすると、地図の左上の検索欄を表示しません。検索できるレイヤー(地番など)が1つも無いときは、オンでも自動で表示しません'));
     if (config.searchEnabled !== false) ed.appendChild(row('検索欄の例', tIn(config.searchExample || '', function (v) { setC(['searchExample'], v.trim()); }, { ph: '例: 今市本町 1-1(空欄なら自動)' }),
       '検索欄の薄い文字と、検索欄の下の案内に「例: ○○」として表示されます。大字名と地番の間はスペースで区切ってください'));
-    ed.appendChild(row('データ更新日を表示', chk(config.showUpdated !== false, function (v) { setC(['showUpdated'], v); })));
+    ed.appendChild(row('データ時点を表示', chk(config.showUpdated !== false, function (v) { setC(['showUpdated'], v); })));
     ed.appendChild(row('地図右下の出典表示', tIn([].concat(config.attribution || []).join(' / '), function (v) {
       setC(['attribution'], v.trim() ? v.split('/').map(function (x) { return x.trim(); }).filter(Boolean) : undefined);
     }, { ph: '例: 地番図: ○○市(令和8年) / 用途地域: △△県' }), '「 / 」で区切ると複数表示できます。データの提供元の表記ルールに従ってください'));
