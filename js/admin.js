@@ -1136,7 +1136,29 @@
   }
 
   // ---------------- 保存(config.json をダウンロードし、GitHubに手でアップロードする) ----------------
+  // 公開前チェック: テスト文言の残留・公開属性未設定・問い合わせ先の空欄などを警告する
+  function preCheck() {
+    var warns = [], text = configText();
+    ['テスト', 'てすと', 'ここに注意事項', '0123-456-789', '注意事項１', '注意事項2'].forEach(function (w) {
+      if (text.indexOf(w) >= 0) warns.push('「' + w + '」という文言が残っています');
+    });
+    (manifest.layers || []).forEach(function (m) {
+      var cc = (config.layers || {})[m.id] || {};
+      if (m.keepAll && !cc.hidden && !m.error) warns.push('レイヤー「' + m.id + '」は公開する属性が未設定のため公開されません');
+      if (m.error) warns.push('レイヤー「' + m.id + '」は変換エラーで公開されません: ' + m.error);
+    });
+    Object.keys(config.layers || {}).forEach(function (id) {
+      if (!mById[id] && !(config.layers[id] || {}).type) warns.push('レイヤー設定「' + id + '」に対応するデータがありません(古い設定の残留かもしれません)');
+    });
+    var terms = config.terms || {};
+    if (!terms.dept && !config.dept) warns.push('問い合わせ先の担当課が空欄です');
+    if (!terms.contact && !config.contact) warns.push('問い合わせ先の連絡先が空欄です');
+    if (config.notice2 && config.notice2.enabled && !String(config.notice2.text || '').trim()) warns.push('お知らせ(案内帯2)が有効ですが文章が空です');
+    return warns;
+  }
   $('btn-dl').addEventListener('click', function () {
+    var warns = preCheck();
+    if (warns.length && !confirm('公開前チェックで気になる点があります:\n\n・' + warns.join('\n・') + '\n\nこのままダウンロードしますか?')) return;
     var blob = new Blob([configText()], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'config.json';
