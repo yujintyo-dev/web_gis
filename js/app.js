@@ -802,7 +802,7 @@
       searchExample = custom || ((names.length ? names[0] : '大字名') + ' 1117-18');
       $('search-input').setAttribute('placeholder', '地番を検索(例: ' + searchExample + ')');
       var hint = $('search-hint');
-      hint.innerHTML = '地番だけでも検索できます。<b>大字名と地番をスペースで区切る</b>と、大字を絞り込めます。<br>例: <b>' + esc(searchExample) + '</b>';
+      hint.innerHTML = '地番や住所で検索できます。地番だけでも検索できます。<b>大字名と地番をスペースで区切る</b>と、大字を絞り込めます。<br>例: <b>' + esc(searchExample) + '</b>';
       hint.hidden = false;
       syncSearchBox();
     });
@@ -873,7 +873,16 @@
         return hits;
       });
     });
-    Promise.all(jobs).then(function (lists) {
+    // 住所検索(国土地理院のAPI。入力した住所が地理院に送られます)
+    var addrJob = fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(query))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        return (Array.isArray(list) ? list : []).slice(0, 10).map(function (x) {
+          var c = (x.geometry && x.geometry.coordinates) || [];
+          return { address: true, title: String((x.properties && x.properties.title) || ''), lon: c[0], lat: c[1], rank: 1 };
+        }).filter(function (h) { return isFinite(h.lon) && isFinite(h.lat) && h.title; });
+      }).catch(function () { return []; });
+    Promise.all(jobs.concat([addrJob])).then(function (lists) {
       var hits = [].concat.apply([], lists);
       if (!hits.length) {
         showMessage('該当するものが見つかりません。' + (shardStates().length ? '大字名と地番はスペースで区切って入力してください(例: ' + exampleText() + ')' : ''));
@@ -889,7 +898,8 @@
       resultsEl.innerHTML = '';
       hits.slice(0, 30).forEach(function (h) {
         var li = document.createElement('li');
-        if (h.group != null) li.innerHTML = '<span class="hit-group">' + esc(h.group) + '</span>' + esc(h.label) + '<small>' + esc(h.st.cfg.name) + '</small>';   // 大字名は必ず表示
+        if (h.address) li.innerHTML = esc(h.title) + '<small>住所</small>';
+        else if (h.group != null) li.innerHTML = '<span class="hit-group">' + esc(h.group) + '</span>' + esc(h.label) + '<small>' + esc(h.st.cfg.name) + '</small>';   // 大字名は必ず表示
         else li.innerHTML = esc(displayText(h.st, h)) + '<small>' + esc(h.st.cfg.name) + '</small>';
         li.addEventListener('click', function () { goTo(h); });
         resultsEl.appendChild(li);
@@ -906,9 +916,9 @@
   function goTo(h) {
     resultsEl.hidden = true;
     $('search-hint').hidden = true;  // 選んだら案内は消して地図を見やすくする
-    var sc = h.st.cfg.search || {};
+    var sc = h.address ? {} : (h.st.cfg.search || {});
     // 関連レイヤーを自動でONにする
-    var ids = [h.st.cfg.id].concat(sc.showLayers || []);
+    var ids = h.address ? [] : [h.st.cfg.id].concat(sc.showLayers || []);
     states.forEach(function (s) {
       if (ids.indexOf(s.cfg.id) >= 0 && !s.visible) setVisible(s, true, true);
     });
