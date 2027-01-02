@@ -880,7 +880,10 @@
   var searchSeq = 0;
   function doSearch(query) {
     var seq = ++searchSeq;
-    var terms = query.normalize('NFKC').split(/\s+/).map(normalize).filter(Boolean);
+    var raw = query.normalize('NFKC').trim();
+    var mParcel = raw.match(/^([^\d\s]+?)\s*([\d][\d\-]*)$/);  // 「今市1117-18」形式
+    if (mParcel && !/(丁目|番地|号)$/.test(mParcel[1])) raw = mParcel[1] + ' ' + mParcel[2];
+    var terms = raw.split(/\s+/).map(normalize).filter(Boolean);
     if (!terms.length) { resultsEl.hidden = true; return; }
     var targets = states.filter(function (st) { return st.cfg.search && (st.cfg.search.index || st.cfg.search.fields); });
     if (!targets.length) { showMessage('検索対象のレイヤーが設定されていません'); return; }
@@ -944,10 +947,13 @@
     var addrJob = parcelLike ? Promise.resolve([]) : fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(query))
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) {
-        return (Array.isArray(list) ? list : []).slice(0, 10).map(function (x) {
+        var ctr = map.getCenter();
+        return (Array.isArray(list) ? list : []).map(function (x) {
           var c = (x.geometry && x.geometry.coordinates) || [];
-          return { address: true, title: String((x.properties && x.properties.title) || ''), lon: c[0], lat: c[1], rank: 1 };
-        }).filter(function (h) { return isFinite(h.lon) && isFinite(h.lat) && h.title; });
+          return { address: true, title: String((x.properties && x.properties.title) || ''), lon: c[0], lat: c[1], rank: 9,
+            dist: Math.abs(c[1] - ctr.lat) + Math.abs(c[0] - ctr.lng) };
+        }).filter(function (h) { return isFinite(h.lon) && isFinite(h.lat) && h.title && h.dist < 1.0; })  // 表示範囲の近くだけ(全国の同名住所を出さない)
+          .sort(function (a, b) { return a.dist - b.dist; }).slice(0, 5);
       }).catch(function () { return []; });
     Promise.all(jobs.concat([addrJob])).then(function (lists) {
       if (seq !== searchSeq) return;  // 古い検索結果は捨てる
