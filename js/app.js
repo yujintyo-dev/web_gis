@@ -970,7 +970,9 @@
         return coll.compare(String(a.key || ''), String(b.key || ''));
       });
       resultsEl.innerHTML = '';
-      hits.slice(0, 30).forEach(function (h) {
+      var parcelHits = hits.filter(function (h) { return !h.address; });
+      var addrHits = hits.filter(function (h) { return h.address; });
+      parcelHits.slice(0, addrHits.length ? 25 : 30).concat(addrHits).forEach(function (h) {
         var li = document.createElement('li');
         if (h.address) li.innerHTML = esc(h.title) + '<small>住所</small>';
         else if (h.group != null) li.innerHTML = '<span class="hit-group">' + esc(h.group) + '</span>' + esc(h.label) + '<small>' + esc(h.st.cfg.name) + '</small>';   // 大字名は必ず表示
